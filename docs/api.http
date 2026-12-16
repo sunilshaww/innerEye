@@ -1,0 +1,60 @@
+### VS Code "REST Client" file. Run Login first, then paste the token into @token.
+@base = http://localhost:5000/api
+@token = PASTE_TOKEN_HERE
+
+### Login (employee)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "employee1@company.com", "password": "Emp@12345" }
+
+### Login (HR)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "hr@company.com", "password": "Hr@12345" }
+
+### Register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Test User", "email": "test@example.com", "password": "Strong@123", "department": "QA" }
+
+### Check in
+POST {{base}}/attendance/check-in
+Authorization: Bearer {{token}}
+
+### Check out
+POST {{base}}/attendance/check-out
+Authorization: Bearer {{token}}
+
+### Employee dashboard
+GET {{base}}/dashboard/employee?month=2026-12
+Authorization: Bearer {{token}}
+
+### My attendance
+GET {{base}}/attendance/my?month=2026-12
+Authorization: Bearer {{token}}
+
+### HR summary
+GET {{base}}/hr/summary
+Authorization: Bearer {{token}}
+
+### HR employee list
+GET {{base}}/hr/employees?q=priya
+Authorization: Bearer {{token}}
+
+### HR employee attendance
+GET {{base}}/hr/employees/3/attendance?from=2026-12-01&to=2026-12-15
+Authorization: Bearer {{token}}
+
+### HR correct a record
+PATCH {{base}}/hr/attendance/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "checkIn": "2026-12-15T09:00:00+05:30", "checkOut": "2026-12-15T18:00:00+05:30", "note": "Corrected after manager confirmation" }
+
+### HR report (CSV)
+GET {{base}}/hr/report?from=2026-11-01&to=2026-11-30&format=csv
+Authorization: Bearer {{token}}

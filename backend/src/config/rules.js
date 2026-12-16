@@ -1,0 +1,9 @@
+module.exports = {
+  TZ_OFFSET_MIN: 330,          // IST = UTC+5:30
+  SHIFT_START_MIN: 9 * 60 + 30, // 09:30
+  GRACE_MIN: 15,
+  FULL_DAY_MIN: 8 * 60,
+  HALF_DAY_MIN: 4 * 60,
+  LATE_MARKS_PER_HALF_DAY: 3,
+  ANNUAL_LEAVES: 24,
+};
