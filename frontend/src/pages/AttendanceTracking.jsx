@@ -82,12 +82,12 @@ export default function AttendanceTracking() {
     <Layout title="Attendance Status Tracking">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-2.5">
-          <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Month</label>
+          <label className="text-xs font-medium text-slate-600 dark:text-slate-300">Month</label>
           <input
             type="month"
             value={month}
             onChange={(e) => e.target.value && setMonth(e.target.value)}
-            className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-900"
+            className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -105,7 +105,7 @@ export default function AttendanceTracking() {
               className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                 filter === k
                   ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {label}
@@ -115,40 +115,40 @@ export default function AttendanceTracking() {
       </div>
 
       {error && (
-        <p className="mb-4 text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+        <p className="mb-4 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
           {error}
         </p>
       )}
 
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500 border-b border-slate-200 dark:border-slate-800">
+          <thead className="text-left text-xs uppercase tracking-wide text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <tr>
               {['Date', 'Day', 'Check-in', 'Check-out', 'Worked', 'Status', 'Deduction', 'Reason / Audit Note'].map((h) => (
-                <th key={h} className="px-4 py-3 font-medium">{h}</th>
+                <th key={h} className="px-4 py-3 font-semibold">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="text-slate-800 dark:text-slate-100">
             {loading && (
-              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">Loading…</td></tr>
+              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">Loading…</td></tr>
             )}
             {!loading && filtered.map((r) => (
               <tr key={r.date} className="border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40">
                 <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.date}</td>
-                <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{r.dayName}</td>
+                <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{r.dayName}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap">
                   {fmtTime(r.checkIn)} {r.isLate && <span className="text-amber-600 dark:text-amber-400 text-xs">(late)</span>}
                 </td>
                 <td className="px-4 py-2.5 whitespace-nowrap">{fmtTime(r.checkOut)}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{r.workedMinutes ? fmtHours(r.workedMinutes) : '—'}</td>
                 <td className="px-4 py-2.5"><StatusBadge status={r.status} /></td>
-                <td className="px-4 py-2.5 font-medium text-red-600 dark:text-red-400">{r.deductedDays > 0 ? `−${r.deductedDays}` : '—'}</td>
-                <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400 text-xs">{r.reasons.length ? r.reasons.join(' · ') : 'No deduction'}</td>
+                <td className="px-4 py-2.5 font-semibold text-red-600 dark:text-red-400">{r.deductedDays > 0 ? `−${r.deductedDays}` : '—'}</td>
+                <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300 text-xs">{r.reasons.length ? r.reasons.join(' · ') : 'No deduction'}</td>
               </tr>
             ))}
             {!loading && !filtered.length && (
-              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">No days matching filter</td></tr>
+              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">No days matching filter</td></tr>
             )}
           </tbody>
         </table>

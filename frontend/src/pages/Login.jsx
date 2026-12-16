@@ -34,21 +34,21 @@ export default function Login() {
         <div className="flex items-center gap-2.5">
           <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white grid place-items-center text-sm font-bold">IE</span>
           <div>
-            <h1 className="text-lg font-semibold leading-tight">Sign in</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">InnerEye Attendance Portal</p>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">Sign in</h1>
+            <p className="text-xs text-slate-600 dark:text-slate-300">InnerEye Attendance Portal</p>
           </div>
         </div>
 
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+          <p className="text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
             {error}
           </p>
         )}
 
         <label className="block text-sm">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Email</span>
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Email</span>
           <input
-            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="mt-1 w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             type="email"
             placeholder="you@company.com"
             required
@@ -58,9 +58,9 @@ export default function Login() {
         </label>
 
         <label className="block text-sm">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Password</span>
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Password</span>
           <input
-            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="mt-1 w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             type="password"
             placeholder="••••••••"
             required
@@ -76,27 +76,27 @@ export default function Login() {
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
 
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
-          <div className="font-medium text-slate-600 dark:text-slate-300">Quick demo logins:</div>
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-2">
+          <div className="font-medium text-slate-700 dark:text-slate-200">Quick demo logins:</div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => fillDemo('employee1@company.com', 'Emp@12345')}
-              className="flex-1 py-1.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              className="flex-1 py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition"
             >
               Employee demo
             </button>
             <button
               type="button"
               onClick={() => fillDemo('hr@company.com', 'Hr@12345')}
-              className="flex-1 py-1.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              className="flex-1 py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition"
             >
               HR demo
             </button>
           </div>
         </div>
 
-        <p className="text-sm text-center text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-center text-slate-600 dark:text-slate-300">
           New employee? <Link to="/register" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Register</Link>
         </p>
       </form>

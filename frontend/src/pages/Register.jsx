@@ -45,27 +45,27 @@ export default function Register() {
         <div className="flex items-center gap-2.5 pb-1">
           <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white grid place-items-center text-sm font-bold">IE</span>
           <div>
-            <h1 className="text-lg font-semibold leading-tight">Create account</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Employee self-registration</p>
+            <h1 className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">Create account</h1>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Employee self-registration</p>
           </div>
         </div>
 
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+          <p className="text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
             {error}
           </p>
         )}
 
         {FIELDS.map(([k, label, type, ph, req]) => (
           <label key={k} className="block text-sm">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{label}</span>
+            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{label}</span>
             <input
               type={type}
               placeholder={ph}
               value={f[k]}
               onChange={set(k)}
               required={req}
-              className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </label>
         ))}
@@ -77,7 +77,7 @@ export default function Register() {
           {busy ? 'Creating account…' : 'Register'}
         </button>
 
-        <p className="text-sm text-center text-slate-500 dark:text-slate-400 pt-1">
+        <p className="text-sm text-center text-slate-600 dark:text-slate-300 pt-1">
           Have an account? <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Sign in</Link>
         </p>
       </form>

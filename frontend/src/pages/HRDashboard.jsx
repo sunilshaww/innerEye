@@ -8,8 +8,8 @@ import { fmtTime, istDaysAgo, istToday, LossOfPayBadge, StatusBadge } from '../u
 
 const Card = ({ label, value }) => (
   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-    <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</div>
-    <div className="text-2xl font-semibold mt-1">{value}</div>
+    <div className="text-xs font-medium text-slate-600 dark:text-slate-300">{label}</div>
+    <div className="text-2xl font-semibold text-slate-900 dark:text-white mt-1">{value}</div>
   </div>
 );
 
@@ -67,10 +67,12 @@ export default function HRDashboard() {
     } catch (e) { setError('Could not download report'); }
   };
 
+  const axisTickColor = isDark ? '#cbd5e1' : '#475569';
+
   return (
     <Layout title="HR Dashboard">
       {error && (
-        <p className="mb-4 text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+        <p className="mb-4 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
           {error}
         </p>
       )}
@@ -85,7 +87,7 @@ export default function HRDashboard() {
           </div>
           <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mt-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h2 className="font-semibold">Attendance trend (last {chartDays} days)</h2>
+              <h2 className="font-semibold text-slate-900 dark:text-white">Attendance trend (last {chartDays} days)</h2>
               <div className="flex gap-1.5">
                 {[7, 30].map((d) => (
                   <button
@@ -94,7 +96,7 @@ export default function HRDashboard() {
                     className={`px-3 py-1 rounded-lg text-xs font-medium border transition ${
                       chartDays === d
                         ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                     }`}
                   >
                     {d === 7 ? 'Weekly (7d)' : 'Monthly (30d)'}
@@ -106,17 +108,18 @@ export default function HRDashboard() {
               <ResponsiveContainer>
                 <BarChart data={sum.trend}>
                   <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
-                  <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} stroke={isDark ? '#94a3b8' : '#64748b'} fontSize={12} />
-                  <YAxis allowDecimals={false} stroke={isDark ? '#94a3b8' : '#64748b'} fontSize={12} />
+                  <XAxis dataKey="date" tickFormatter={(d) => d.slice(5)} stroke={axisTickColor} tick={{ fill: axisTickColor, fontSize: 12 }} />
+                  <YAxis allowDecimals={false} stroke={axisTickColor} tick={{ fill: axisTickColor, fontSize: 12 }} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: isDark ? '#0f172a' : '#ffffff',
-                      borderColor: isDark ? '#334155' : '#e2e8f0',
+                      borderColor: isDark ? '#334155' : '#cbd5e1',
                       borderRadius: '0.75rem',
-                      color: isDark ? '#f1f5f9' : '#0f172a',
+                      color: isDark ? '#f8fafc' : '#0f172a',
                     }}
+                    labelStyle={{ color: isDark ? '#f8fafc' : '#0f172a', fontWeight: 600 }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ color: axisTickColor, fontSize: '12px' }} />
                   <Bar dataKey="present" name="Present" fill="#16a34a" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="late" name="Late" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -129,21 +132,21 @@ export default function HRDashboard() {
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mt-6 overflow-x-auto">
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between">
           <div>
-            <h2 className="font-semibold">Employees</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Click an employee name to inspect or correct attendance</p>
+            <h2 className="font-semibold text-slate-900 dark:text-white">Employees</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Click an employee name to inspect or correct attendance</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search name, code, email"
-              className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-1.5 text-sm w-56"
+              className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-lg px-3 py-1.5 text-sm w-56"
             />
             <select
               value={dept}
               onChange={(e) => setDept(e.target.value)}
               aria-label="Filter by department"
-              className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-800"
+              className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
               <option value="">All departments</option>
               {departments.map((d) => <option key={d} value={d}>{d}</option>)}
@@ -152,7 +155,7 @@ export default function HRDashboard() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by today status"
-              className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-800"
+              className="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
               <option value="ALL">All statuses</option>
               <option value="NOT_IN">Not in yet</option>
@@ -166,17 +169,17 @@ export default function HRDashboard() {
           </div>
         </div>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+          <thead className="text-left text-xs uppercase tracking-wide text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <tr>
               {['Code', 'Name', 'Department', 'Today', 'In', 'Out', 'Leave bal.'].map((h) => (
-                <th key={h} className="px-4 py-2.5 font-medium">{h}</th>
+                <th key={h} className="px-4 py-2.5 font-semibold">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="text-slate-800 dark:text-slate-100">
             {visibleEmps.map((e) => (
               <tr key={e.id} className="border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">{e.emp_code}</td>
+                <td className="px-4 py-2.5 font-mono text-xs text-slate-600 dark:text-slate-300">{e.emp_code}</td>
                 <td className="px-4 py-2.5">
                   <Link to={`/hr/employees/${e.id}`} className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
                     {e.name}
@@ -188,14 +191,14 @@ export default function HRDashboard() {
                   {fmtTime(e.check_in)} {e.is_late && <span className="text-amber-600 dark:text-amber-400 text-xs">(late)</span>}
                 </td>
                 <td className="px-4 py-2.5 whitespace-nowrap">{fmtTime(e.check_out)}</td>
-                <td className="px-4 py-2.5 whitespace-nowrap">
+                <td className="px-4 py-2.5 whitespace-nowrap font-medium">
                   {e.leave_balance}
                   <LossOfPayBadge balance={e.leave_balance} />
                 </td>
               </tr>
             ))}
             {!visibleEmps.length && (
-              <tr><td colSpan="7" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">No employees found</td></tr>
+              <tr><td colSpan="7" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">No employees found</td></tr>
             )}
           </tbody>
         </table>
@@ -203,26 +206,26 @@ export default function HRDashboard() {
 
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mt-6 p-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-sm">Export attendance report</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Download summary CSV across any date range</p>
+          <h2 className="font-semibold text-sm text-slate-900 dark:text-white">Export attendance report</h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300">Download summary CSV across any date range</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">From</label>
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300 block mb-1">From</label>
             <input
               type="date"
               value={range.from}
               onChange={(e) => setRange({ ...range, from: e.target.value })}
-              className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm"
+              className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg px-2.5 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">To</label>
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300 block mb-1">To</label>
             <input
               type="date"
               value={range.to}
               onChange={(e) => setRange({ ...range, to: e.target.value })}
-              className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-sm"
+              className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg px-2.5 py-1.5 text-sm"
             />
           </div>
           <button
