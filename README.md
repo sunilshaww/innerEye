@@ -17,6 +17,7 @@ Full-stack attendance tracker with employee and HR dashboards, automatic working
 | HR dashboard | Stat cards, 7-day / 30-day trend chart, searchable & filterable employee list, per-employee page, CSV report |
 | Attendance status tracking | `PRESENT / HALF_DAY / ABSENT / ON_LEAVE / IN_PROGRESS` + late flag |
 | HR corrections | Edit any record with a mandatory audit note; leave balance is reconciled automatically |
+| Light / Dark theme | Built-in Light & Dark theme toggle across auth, employee, and HR views (`localStorage` persisted) |
 
 ## Business rules (configurable in `backend/src/config/rules.js`)
 
@@ -193,6 +194,7 @@ backend/
     utils/       attendanceCalc.js (+ unit tests)
     scripts/     initDb.js · seedHr.js · generateSeed.js
 frontend/src/
+  ThemeContext.jsx · Layout.jsx · AuthContext.jsx · ProtectedRoute.jsx
   pages/         Login · Register · EmployeeDashboard · AttendanceTracking · HRDashboard · EmployeeDetail
   components/    CalendarHeatmap
 docs/            Postman collection · api.http
