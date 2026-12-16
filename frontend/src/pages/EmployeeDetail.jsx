@@ -3,12 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import Layout from '../Layout';
 import CalendarHeatmap from '../components/CalendarHeatmap';
-import { fmtHours, fmtTime, LossOfPayBadge, StatusBadge } from '../utils';
+import { fmtHours, fmtTime, istToday, LossOfPayBadge, StatusBadge } from '../utils';
 
 const IST_MS = 330 * 60000;
-// ISO (UTC) -> value for <input type="datetime-local"> in IST
 const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() + IST_MS).toISOString().slice(0, 16) : '');
-// datetime-local value (interpreted as IST) -> ISO string with offset
 const fromLocalInput = (v) => (v ? `${v}:00+05:30` : null);
 
 function CorrectionModal({ record, onClose, onSaved }) {
@@ -37,23 +35,61 @@ function CorrectionModal({ record, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 grid place-items-center px-4 z-10">
-      <form onSubmit={save} className="bg-white rounded-xl p-6 w-full max-w-md space-y-3">
-        <h3 className="font-semibold">Correct attendance · {record.work_date}</h3>
-        <p className="text-xs text-slate-500">Times are in IST. Leave deductions are recalculated automatically.</p>
-        {error && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
-        <label className="block text-sm">Check-in
-          <input type="datetime-local" required value={f.checkIn} onChange={(e) => setF({ ...f, checkIn: e.target.value })}
-            className="mt-1 w-full border rounded-md px-3 py-2" /></label>
-        <label className="block text-sm">Check-out (leave empty if still working)
-          <input type="datetime-local" value={f.checkOut} onChange={(e) => setF({ ...f, checkOut: e.target.value })}
-            className="mt-1 w-full border rounded-md px-3 py-2" /></label>
-        <label className="block text-sm">Reason (required, kept for audit)
-          <textarea required minLength={5} maxLength={300} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })}
-            className="mt-1 w-full border rounded-md px-3 py-2" rows={2} /></label>
-        <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-md border">Cancel</button>
-          <button disabled={busy} className="px-4 py-2 rounded-md bg-indigo-600 text-white disabled:opacity-60">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm grid place-items-center px-4 z-30">
+      <form
+        onSubmit={save}
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-3.5 shadow-xl"
+      >
+        <h3 className="font-semibold text-base">Correct attendance · {record.work_date}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Times are in IST. Leave deductions are recalculated automatically.</p>
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+            {error}
+          </p>
+        )}
+        <label className="block text-sm">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Check-in</span>
+          <input
+            type="datetime-local"
+            required
+            value={f.checkIn}
+            onChange={(e) => setF({ ...f, checkIn: e.target.value })}
+            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Check-out (leave empty if still working)</span>
+          <input
+            type="datetime-local"
+            value={f.checkOut}
+            onChange={(e) => setF({ ...f, checkOut: e.target.value })}
+            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Reason (required, kept for audit)</span>
+          <textarea
+            required
+            minLength={5}
+            maxLength={300}
+            value={f.note}
+            onChange={(e) => setF({ ...f, note: e.target.value })}
+            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2"
+            rows={2}
+          />
+        </label>
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            disabled={busy}
+            className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
+          >
             {busy ? 'Saving…' : 'Save correction'}
           </button>
         </div>
@@ -64,7 +100,7 @@ function CorrectionModal({ record, onClose, onSaved }) {
 
 export default function EmployeeDetail() {
   const { id } = useParams();
-  const [month, setMonth] = useState(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 7));
+  const [month, setMonth] = useState(istToday().slice(0, 7));
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
@@ -83,65 +119,97 @@ export default function EmployeeDetail() {
   const emp = data?.employee;
   return (
     <Layout title="Employee Attendance">
-      <Link to="/hr" className="text-sm text-indigo-600">← Back to HR dashboard</Link>
-      {error && <p className="mt-3 text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
+      <Link to="/hr" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+        ← Back to HR dashboard
+      </Link>
+      {error && (
+        <p className="mt-3 text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+          {error}
+        </p>
+      )}
       {emp && (
         <>
-          <div className="bg-white border rounded-xl p-5 mt-3 flex flex-wrap justify-between gap-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mt-3 flex flex-wrap justify-between items-center gap-4">
             <div>
               <div className="text-xl font-semibold">{emp.name}</div>
-              <div className="text-sm text-slate-500">{emp.emp_code} · {emp.designation || '—'} · {emp.department || '—'}</div>
-              <div className="text-sm text-slate-500">{emp.email}</div>
+              <div className="text-sm text-slate-500 dark:text-slate-400">{emp.emp_code} · {emp.designation || '—'} · {emp.department || '—'}</div>
+              <div className="text-sm text-slate-500 dark:text-slate-400">{emp.email}</div>
             </div>
             <div className="text-right">
-              <div className="text-sm text-slate-500">Leave balance</div>
-              <div className="text-3xl font-semibold">{emp.leave_balance}</div>
-              <LossOfPayBadge balance={emp.leave_balance} />
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Leave balance</div>
+              <div className="text-3xl font-semibold mt-0.5 flex items-center justify-end">
+                {emp.leave_balance}
+                <LossOfPayBadge balance={emp.leave_balance} />
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-5">
-            <label className="text-sm text-slate-500">Month</label>
-            <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)}
-              className="border rounded-md px-2 py-1 text-sm bg-white" />
+          <div className="flex items-center gap-2.5 mt-5">
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Month</label>
+            <input
+              type="month"
+              value={month}
+              onChange={(e) => e.target.value && setMonth(e.target.value)}
+              className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-900"
+            />
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 mt-4">
-            <section className="bg-white border rounded-xl p-4">
+            <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
               <h2 className="font-semibold mb-3">Calendar</h2>
               <CalendarHeatmap month={month} records={data.attendance} />
             </section>
-            <section className="md:col-span-2 bg-white border rounded-xl overflow-x-auto">
-              <h2 className="font-semibold p-4 border-b">Daily records</h2>
+            <section className="md:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">
+              <h2 className="font-semibold p-4 border-b border-slate-200 dark:border-slate-800">Daily records</h2>
               <table className="w-full text-sm">
-                <thead className="text-left text-slate-500"><tr>
-                  {['Date', 'In', 'Out', 'Hours', 'Status', 'Note', ''].map((h) => <th key={h} className="px-4 py-2">{h}</th>)}
-                </tr></thead>
+                <thead className="text-left text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                  <tr>
+                    {['Date', 'In', 'Out', 'Hours', 'Status', 'Note', ''].map((h) => (
+                      <th key={h} className="px-4 py-2.5 font-medium">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
                 <tbody>
                   {data.attendance.map((r) => (
-                    <tr key={r.id} className="border-t">
-                      <td className="px-4 py-2">{r.work_date}</td>
-                      <td className="px-4 py-2">{fmtTime(r.check_in)} {r.is_late && <span className="text-amber-600 text-xs">late</span>}</td>
-                      <td className="px-4 py-2">{fmtTime(r.check_out)}</td>
-                      <td className="px-4 py-2">{fmtHours(r.worked_minutes)}</td>
-                      <td className="px-4 py-2"><StatusBadge status={r.status} /></td>
-                      <td className="px-4 py-2 text-slate-500 max-w-[180px] truncate" title={r.note || ''}>{r.note || ''}</td>
-                      <td className="px-4 py-2"><button onClick={() => setEditing(r)} className="text-indigo-600 hover:underline">Edit</button></td>
+                    <tr key={r.id} className="border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.work_date}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        {fmtTime(r.check_in)} {r.is_late && <span className="text-amber-600 dark:text-amber-400 text-xs">late</span>}
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{fmtTime(r.check_out)}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{fmtHours(r.worked_minutes)}</td>
+                      <td className="px-4 py-2.5"><StatusBadge status={r.status} /></td>
+                      <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400 max-w-[180px] truncate" title={r.note || ''}>{r.note || ''}</td>
+                      <td className="px-4 py-2.5">
+                        <button onClick={() => setEditing(r)} className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+                          Edit
+                        </button>
+                      </td>
                     </tr>
                   ))}
-                  {!data.attendance.length && <tr><td colSpan="7" className="px-4 py-6 text-center text-slate-400">No records this month</td></tr>}
+                  {!data.attendance.length && (
+                    <tr><td colSpan="7" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">No records this month</td></tr>
+                  )}
                 </tbody>
               </table>
             </section>
           </div>
 
-          <section className="bg-white border rounded-xl mt-6">
-            <h2 className="font-semibold p-4 border-b">Leave deductions this month</h2>
-            <ul className="text-sm divide-y">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mt-6">
+            <h2 className="font-semibold p-4 border-b border-slate-200 dark:border-slate-800">Leave deductions this month</h2>
+            <ul className="text-sm divide-y divide-slate-100 dark:divide-slate-800">
               {data.deductions.map((d, i) => (
-                <li key={i} className="px-4 py-2 flex justify-between"><span>{d.date} · {d.reason.replace('_', ' ')}</span><b>−{d.days}</b></li>
+                <li key={i} className="px-4 py-2.5 flex justify-between items-center">
+                  <span>
+                    <span className="font-medium">{d.date}</span>
+                    <span className="text-slate-500 dark:text-slate-400"> · {d.reason.replace('_', ' ')}</span>
+                  </span>
+                  <b className="text-red-600 dark:text-red-400">−{d.days}</b>
+                </li>
               ))}
-              {!data.deductions.length && <li className="px-4 py-6 text-center text-slate-400">No deductions</li>}
+              {!data.deductions.length && (
+                <li className="px-4 py-6 text-center text-slate-400 dark:text-slate-500">No deductions</li>
+              )}
             </ul>
           </section>
         </>

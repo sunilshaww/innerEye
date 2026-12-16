@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
+import { ThemeToggle } from '../ThemeContext';
 
 export default function Login() {
   const [f, setF] = useState({ email: '', password: '' });
@@ -21,20 +22,82 @@ export default function Login() {
     finally { setBusy(false); }
   };
 
+  const fillDemo = (email, password) => setF({ email, password });
+
   return (
-    <div className="min-h-screen grid place-items-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm bg-white p-6 rounded-xl shadow-sm border space-y-4">
-        <h1 className="text-xl font-semibold">Sign in</h1>
-        {error && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
-        <input className="w-full border rounded-md px-3 py-2" type="email" placeholder="Email" required
-          value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <input className="w-full border rounded-md px-3 py-2" type="password" placeholder="Password" required
-          value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        <button disabled={busy} className="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 disabled:opacity-60">
+    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-10 relative">
+      <div className="absolute top-4 right-4"><ThemeToggle /></div>
+      <form
+        onSubmit={submit}
+        className="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4"
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white grid place-items-center text-sm font-bold">IE</span>
+          <div>
+            <h1 className="text-lg font-semibold leading-tight">Sign in</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">InnerEye Attendance Portal</p>
+          </div>
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+            {error}
+          </p>
+        )}
+
+        <label className="block text-sm">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Email</span>
+          <input
+            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            type="email"
+            placeholder="you@company.com"
+            required
+            value={f.email}
+            onChange={(e) => setF({ ...f, email: e.target.value })}
+          />
+        </label>
+
+        <label className="block text-sm">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Password</span>
+          <input
+            className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            type="password"
+            placeholder="••••••••"
+            required
+            value={f.password}
+            onChange={(e) => setF({ ...f, password: e.target.value })}
+          />
+        </label>
+
+        <button
+          disabled={busy}
+          className="w-full bg-indigo-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-60 transition"
+        >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="text-sm text-center text-slate-500">
-          New employee? <Link to="/register" className="text-indigo-600">Register</Link>
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
+          <div className="font-medium text-slate-600 dark:text-slate-300">Quick demo logins:</div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => fillDemo('employee1@company.com', 'Emp@12345')}
+              className="flex-1 py-1.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            >
+              Employee demo
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemo('hr@company.com', 'Hr@12345')}
+              className="flex-1 py-1.5 px-2 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+            >
+              HR demo
+            </button>
+          </div>
+        </div>
+
+        <p className="text-sm text-center text-slate-500 dark:text-slate-400">
+          New employee? <Link to="/register" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Register</Link>
         </p>
       </form>
     </div>

@@ -2,17 +2,27 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errMsg } from '../api';
 import { useAuth } from '../AuthContext';
+import { ThemeToggle } from '../ThemeContext';
+
+const FIELDS = [
+  ['name', 'Full name', 'text', 'Aarav Sharma', true],
+  ['email', 'Email', 'email', 'you@company.com', true],
+  ['password', 'Password', 'password', '8+ chars, 1 uppercase, 1 number', true],
+  ['department', 'Department (optional)', 'text', 'Engineering', false],
+  ['designation', 'Designation (optional)', 'text', 'Software Engineer', false],
+];
 
 export default function Register() {
   const [f, setF] = useState({ name: '', email: '', password: '', department: '', designation: '' });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const { saveSession } = useAuth();
   const nav = useNavigate();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError(''); setBusy(true);
     try {
       const { data } = await api.post('/auth/register', f);
       saveSession(data);
@@ -22,22 +32,53 @@ export default function Register() {
       setError(d?.details?.some((x) => x.field === 'password')
         ? 'Password needs 8+ characters, one uppercase letter and one number.'
         : errMsg(err));
-    }
+    } finally { setBusy(false); }
   };
 
   return (
-    <div className="min-h-screen grid place-items-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm bg-white p-6 rounded-xl shadow-sm border space-y-3">
-        <h1 className="text-xl font-semibold">Create employee account</h1>
-        {error && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
-        {[['name', 'Full name', 'text'], ['email', 'Email', 'email'], ['password', 'Password', 'password'],
-          ['department', 'Department', 'text'], ['designation', 'Designation', 'text']].map(([k, ph, type]) => (
-          <input key={k} type={type} placeholder={ph} value={f[k]} onChange={set(k)}
-            required={['name', 'email', 'password'].includes(k)} className="w-full border rounded-md px-3 py-2" />
+    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-10 relative">
+      <div className="absolute top-4 right-4"><ThemeToggle /></div>
+      <form
+        onSubmit={submit}
+        className="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3.5"
+      >
+        <div className="flex items-center gap-2.5 pb-1">
+          <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white grid place-items-center text-sm font-bold">IE</span>
+          <div>
+            <h1 className="text-lg font-semibold leading-tight">Create account</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Employee self-registration</p>
+          </div>
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+            {error}
+          </p>
+        )}
+
+        {FIELDS.map(([k, label, type, ph, req]) => (
+          <label key={k} className="block text-sm">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{label}</span>
+            <input
+              type={type}
+              placeholder={ph}
+              value={f[k]}
+              onChange={set(k)}
+              required={req}
+              className="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </label>
         ))}
-        <button className="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700">Register</button>
-        <p className="text-sm text-center text-slate-500">
-          Have an account? <Link to="/login" className="text-indigo-600">Sign in</Link>
+
+        <button
+          disabled={busy}
+          className="w-full bg-indigo-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-60 transition"
+        >
+          {busy ? 'Creating account…' : 'Register'}
+        </button>
+
+        <p className="text-sm text-center text-slate-500 dark:text-slate-400 pt-1">
+          Have an account? <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Sign in</Link>
         </p>
       </form>
     </div>

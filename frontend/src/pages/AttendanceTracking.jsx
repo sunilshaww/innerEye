@@ -46,7 +46,7 @@ export default function AttendanceTracking() {
       const rec = byDate[date];
       const hol = holByDate[date];
 
-      let status = rec?.status || (hol ? 'HOLIDAY' : weekend ? 'WEEKEND' : null);
+      const status = rec?.status || (hol ? 'HOLIDAY' : weekend ? 'WEEKEND' : null);
       let reasons = (rec?.deduction_reasons || []).map((entry) => {
         const [reason, days] = entry.split(':');
         return `${REASON_LABELS[reason] || reason} (−${days})`;
@@ -81,13 +81,13 @@ export default function AttendanceTracking() {
   return (
     <Layout title="Attendance Status Tracking">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-3">
-          <label className="text-sm text-slate-500">Month</label>
+        <div className="flex items-center gap-2.5">
+          <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Month</label>
           <input
             type="month"
             value={month}
             onChange={(e) => e.target.value && setMonth(e.target.value)}
-            className="border rounded-md px-2 py-1 text-sm bg-white"
+            className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm bg-white dark:bg-slate-900"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -102,8 +102,10 @@ export default function AttendanceTracking() {
             <button
               key={k}
               onClick={() => setFilter(k)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                filter === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 hover:bg-slate-50'
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                filter === k
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               {label}
@@ -112,37 +114,41 @@ export default function AttendanceTracking() {
         </div>
       </div>
 
-      {error && <p className="mb-4 text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
+      {error && (
+        <p className="mb-4 text-sm text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 px-3 py-2 rounded-lg">
+          {error}
+        </p>
+      )}
 
-      <section className="bg-white border rounded-xl overflow-x-auto">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-slate-500 border-b">
+          <thead className="text-left text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500 border-b border-slate-200 dark:border-slate-800">
             <tr>
               {['Date', 'Day', 'Check-in', 'Check-out', 'Worked', 'Status', 'Deduction', 'Reason / Audit Note'].map((h) => (
-                <th key={h} className="px-4 py-2.5">{h}</th>
+                <th key={h} className="px-4 py-3 font-medium">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan="8" className="px-4 py-6 text-center text-slate-400">Loading…</td></tr>
+              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">Loading…</td></tr>
             )}
             {!loading && filtered.map((r) => (
-              <tr key={r.date} className="border-t">
-                <td className="px-4 py-2 font-medium whitespace-nowrap">{r.date}</td>
-                <td className="px-4 py-2 text-slate-500">{r.dayName}</td>
-                <td className="px-4 py-2 whitespace-nowrap">
-                  {fmtTime(r.checkIn)} {r.isLate && <span className="text-amber-600 text-xs">(late)</span>}
+              <tr key={r.date} className="border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td className="px-4 py-2.5 font-medium whitespace-nowrap">{r.date}</td>
+                <td className="px-4 py-2.5 text-slate-500 dark:text-slate-400">{r.dayName}</td>
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                  {fmtTime(r.checkIn)} {r.isLate && <span className="text-amber-600 dark:text-amber-400 text-xs">(late)</span>}
                 </td>
-                <td className="px-4 py-2 whitespace-nowrap">{fmtTime(r.checkOut)}</td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.workedMinutes ? fmtHours(r.workedMinutes) : '—'}</td>
-                <td className="px-4 py-2"><StatusBadge status={r.status} /></td>
-                <td className="px-4 py-2 font-medium text-red-600">{r.deductedDays > 0 ? `−${r.deductedDays}` : '—'}</td>
-                <td className="px-4 py-2 text-slate-600 text-xs">{r.reasons.length ? r.reasons.join(' · ') : 'No deduction'}</td>
+                <td className="px-4 py-2.5 whitespace-nowrap">{fmtTime(r.checkOut)}</td>
+                <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{r.workedMinutes ? fmtHours(r.workedMinutes) : '—'}</td>
+                <td className="px-4 py-2.5"><StatusBadge status={r.status} /></td>
+                <td className="px-4 py-2.5 font-medium text-red-600 dark:text-red-400">{r.deductedDays > 0 ? `−${r.deductedDays}` : '—'}</td>
+                <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400 text-xs">{r.reasons.length ? r.reasons.join(' · ') : 'No deduction'}</td>
               </tr>
             ))}
             {!loading && !filtered.length && (
-              <tr><td colSpan="8" className="px-4 py-6 text-center text-slate-400">No days matching filter</td></tr>
+              <tr><td colSpan="8" className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">No days matching filter</td></tr>
             )}
           </tbody>
         </table>
